@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ${activeNav}, ~{::section})}">
+<section>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Registered Patients</div>
+            <div class="stat-value" th:text="${patientCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active Doctors</div>
+            <div class="stat-value" th:text="${doctorCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Appointments</div>
+            <div class="stat-value" th:text="${appointmentCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending Bills</div>
+            <div class="stat-value" th:text="${pendingBills}">0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Recent Appointments</h2>
+            <a th:href="${contextPath + '/appointments'}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="card-body" style="padding:0;">
+            <table class="data-table" th:if="${recentAppointments != null and !recentAppointments.isEmpty()}">
+                <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${recentAppointments}">
+                    <td th:text="${a.patientName}">Patient</td>
+                    <td th:text="${a.doctorName}">Doctor</td>
+                    <td th:text="${a.appointmentDate}">Date</td>
+                    <td th:text="${a.appointmentTime}">Time</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="'badge-' + ${#strings.toLowerCase(a.status.name())}"
+                              th:text="${a.status}">SCHEDULED</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="empty-state" th:if="${recentAppointments == null or recentAppointments.isEmpty()}">
+                <p>No appointments scheduled yet.</p>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

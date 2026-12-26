@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Patient Registration — SweetieHome Hospital</title>
+    <link rel="stylesheet" th:href="${contextPath + '/static/css/style.css'}"/>
+</head>
+<body>
+<div class="login-page">
+    <div class="login-hero">
+        <div class="emblem">+</div>
+        <h1>SweetieHome<br/>Hospital</h1>
+        <p>Patient Portal Registration</p>
+        <div class="tagline">"Compassionate healthcare at your fingertips."</div>
+        <div style="margin-top:2rem;color:rgba(255,255,255,0.8);font-size:0.9rem;line-height:1.6;">
+            Create your dedicated patient account to:
+            <ul style="margin-top:0.5rem;padding-left:1.2rem;list-style:disc;">
+                <li>Browse our world-class medical specialists</li>
+                <li>Book appointments online instantly</li>
+                <li>View your medical visit records &amp; invoices</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="login-form-panel" style="max-width: 600px;">
+        <div class="login-card" style="max-width: 540px;">
+            <h2>Register as a Patient</h2>
+            <p class="subtitle">Enter your details to create your personal patient account.</p>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form th:action="${contextPath + '/register'}" method="post">
+                <div style="font-weight:600;font-size:0.9rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.75rem;border-bottom:1px solid var(--border);padding-bottom:0.3rem;">
+                    1. Account Credentials
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <div class="form-group">
+                        <label for="username">Username *</label>
+                        <input type="text" id="username" name="username" class="form-control"
+                               th:value="${username}" placeholder="e.g. john.doe" required autofocus/>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" name="password" class="form-control"
+                               placeholder="Choose a strong password" required/>
+                    </div>
+                </div>
+
+                <div style="font-weight:600;font-size:0.9rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin:1.2rem 0 0.75rem;border-bottom:1px solid var(--border);padding-bottom:0.3rem;">
+                    2. Personal &amp; Medical Details
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <div class="form-group">
+                        <label for="firstName">First Name *</label>
+                        <input type="text" id="firstName" name="firstName" class="form-control"
+                               th:value="${firstName}" placeholder="First name" required/>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name *</label>
+                        <input type="text" id="lastName" name="lastName" class="form-control"
+                               th:value="${lastName}" placeholder="Last name" required/>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;">
+                    <div class="form-group">
+                        <label for="dateOfBirth">Date of Birth *</label>
+                        <input type="date" id="dateOfBirth" name="dateOfBirth" class="form-control"
+                               th:value="${dateOfBirth}" required/>
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">Gender *</label>
+                        <select id="gender" name="gender" class="form-control" required>
+                            <option value="MALE" th:selected="${gender == 'MALE'}">Male</option>
+                            <option value="FEMALE" th:selected="${gender == 'FEMALE'}">Female</option>
+                            <option value="OTHER" th:selected="${gender == 'OTHER'}">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bloodGroup">Blood Group</label>
+                        <input type="text" id="bloodGroup" name="bloodGroup" class="form-control"
+                               th:value="${bloodGroup}" placeholder="e.g. O+"/>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" name="phone" class="form-control"
+                               th:value="${phone}" placeholder="e.g. +1 555-0199" required/>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-control"
+                               th:value="${email}" placeholder="patient@example.com"/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Home Address</label>
+                    <input type="text" id="address" name="address" class="form-control"
+                           th:value="${address}" placeholder="Street, City, Postal Code"/>
+                </div>
+
+                <div class="form-group">
+                    <label for="emergencyContact">Emergency Contact (Name &amp; Phone)</label>
+                    <input type="text" id="emergencyContact" name="emergencyContact" class="form-control"
+                           th:value="${emergencyContact}" placeholder="e.g. Jane Doe (+1 555-0188)"/>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem;padding:0.8rem;font-size:1rem;">
+                    Complete Registration
+                </button>
+            </form>
+
+            <div style="margin-top:1.5rem;text-align:center;">
+                <span style="color:var(--text-muted);font-size:0.9rem;">Already have an account?</span>
+                <a th:href="${contextPath + '/login'}" style="color:var(--primary);font-weight:600;margin-left:0.3rem;">
+                    Sign In
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

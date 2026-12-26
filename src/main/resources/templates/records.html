@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ${activeNav}, ~{::section})}">
+<section>
+    <div class="split-layout">
+        <div>
+            <div class="card">
+                <div class="card-header"><h2>Medical Records</h2></div>
+                <div class="card-body" style="padding:0;">
+                    <table class="data-table" th:if="${records != null and !records.isEmpty()}">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Visit Date</th>
+                            <th>Diagnosis</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${records}">
+                            <td th:text="${r.recordId}">1</td>
+                            <td th:text="${r.patientName}">Patient</td>
+                            <td th:text="${r.doctorName}">Doctor</td>
+                            <td th:text="${r.visitDate}">Date</td>
+                            <td th:text="${r.diagnosis != null ? (#strings.length(r.diagnosis) > 50 ? #strings.substring(r.diagnosis,0,50) + '…' : r.diagnosis) : '—'}">Dx</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" th:if="${records == null or records.isEmpty()}">
+                        <p>No medical records on file.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>New Record</h2></div>
+            <div class="card-body">
+                <form th:action="${contextPath + '/records'}" method="post">
+                    <div class="form-group">
+                        <label>Patient</label>
+                        <select name="patientId" class="form-control" required>
+                            <option value="">Select patient...</option>
+                            <option th:each="p : ${patients}" th:value="${p.patientId}" th:text="${p.fullName}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Doctor</label>
+                        <select name="doctorId" class="form-control" required>
+                            <option value="">Select doctor...</option>
+                            <option th:each="d : ${doctors}" th:value="${d.doctorId}"
+                                    th:text="${(d.fullName != null ? d.fullName : 'Doctor') + ' — ' + d.specialization}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Appointment ID (optional)</label>
+                        <input type="number" name="appointmentId" class="form-control" min="1"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Visit Date</label>
+                        <input type="date" name="visitDate" class="form-control" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Symptoms</label>
+                        <textarea name="symptoms" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Diagnosis</label>
+                        <textarea name="diagnosis" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Prescription</label>
+                        <textarea name="prescription" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Lab Results</label>
+                        <textarea name="labResults" class="form-control"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Save Record</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ${activeNav}, ~{::section})}">
+<section>
+    <div class="split-layout">
+        <div>
+            <div class="card">
+                <div class="card-header"><h2>Medical Staff</h2></div>
+                <div class="card-body" style="padding:0;">
+                    <table class="data-table" th:if="${doctors != null and !doctors.isEmpty()}">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Specialization</th>
+                            <th>Department</th>
+                            <th>Fee</th>
+                            <th>License #</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${doctors}">
+                            <td th:text="${d.doctorId}">1</td>
+                            <td th:text="${d.fullName != null ? 'Dr. ' + d.fullName : '—'}">Dr. Smith</td>
+                            <td th:text="${d.specialization}">Cardiology</td>
+                            <td th:text="${d.department}">Dept</td>
+                            <td th:text="${d.consultationFee}">0</td>
+                            <td th:text="${d.licenseNumber}">LIC-001</td>
+                            <td>
+                                <form th:action="${contextPath + '/doctors'}" method="post" class="inline-form"
+                                      onsubmit="return confirm('Remove this doctor and their linked user account? This cannot be undone.');">
+                                    <input type="hidden" name="action" value="delete"/>
+                                    <input type="hidden" name="doctorId" th:value="${d.doctorId}"/>
+                                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" th:if="${doctors == null or doctors.isEmpty()}">
+                        <p>No doctors registered yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>Add New Doctor</h2></div>
+            <div class="card-body">
+                <form th:action="${contextPath + '/doctors'}" method="post">
+                    <input type="hidden" name="action" value="create"/>
+
+                    <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem;">
+                        This will create a doctor profile <strong>and</strong> a login account for the doctor in one step.
+                    </p>
+
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="fullName" class="form-control" placeholder="e.g. Sarah Johnson" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Login Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="e.g. dr.johnson" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Login Password</label>
+                        <input type="password" name="password" class="form-control" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="doctor@hospital.local"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone" class="form-control"/>
+                    </div>
+                    <hr style="border-color:var(--border);margin:1rem 0;"/>
+                    <div class="form-group">
+                        <label>Specialization</label>
+                        <input type="text" name="specialization" class="form-control" placeholder="e.g. Cardiology" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>License Number</label>
+                        <input type="text" name="licenseNumber" class="form-control" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" name="department" class="form-control" placeholder="e.g. Internal Medicine"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Consultation Fee</label>
+                        <input type="number" name="consultationFee" class="form-control" step="0.01" min="0" value="0" required/>
+                    </div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Add Doctor &amp; Create Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

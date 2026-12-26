@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout (pageTitle, activeNav, content)">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle} + ' — Hospital Management'">Hospital Management</title>
+    <link rel="stylesheet" th:href="${contextPath + '/static/css/style.css'}"/>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <a th:href="${user != null and user.role.name() == 'PATIENT' ? contextPath + '/patient/portal' : (user != null and user.role.name() == 'DOCTOR' ? contextPath + '/doctor/portal' : contextPath + '/dashboard')}" class="logo">
+                <div class="logo-icon">+</div>
+                <div>
+                    <div class="logo-text">SweetieHome</div>
+                    <div class="logo-sub">Hospital </div>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <!-- PATIENT role navigation -->
+            <div th:if="${user != null and user.role.name() == 'PATIENT'}">
+                <div class="nav-section-label">Patient Services</div>
+                <a th:href="${contextPath + '/patient/portal'}"
+                   th:classappend="${activeNav == 'patient_portal' and (activeTab == null or activeTab == 'overview')} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9632;</span> My Overview
+                </a>
+                <a th:href="${contextPath + '/patient/portal?tab=doctors'}"
+                   th:classappend="${activeNav == 'patient_portal' and activeTab == 'doctors'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9733;</span> Doctor Directory
+                </a>
+                <a th:href="${contextPath + '/patient/portal?tab=schedule'}"
+                   th:classappend="${activeNav == 'patient_portal' and activeTab == 'schedule'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#10010;</span> Book Appointment
+                </a>
+                <a th:href="${contextPath + '/patient/portal?tab=appointments'}"
+                   th:classappend="${activeNav == 'patient_portal' and activeTab == 'appointments'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9201;</span> My Appointments
+                </a>
+                <div class="nav-section-label">My Health &amp; Account</div>
+                <a th:href="${contextPath + '/patient/portal?tab=profile'}"
+                   th:classappend="${activeNav == 'patient_portal' and activeTab == 'profile'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9998;</span> Edit My Profile
+                </a>
+                <a th:href="${contextPath + '/patient/portal?tab=records'}"
+                   th:classappend="${activeNav == 'patient_portal' and activeTab == 'records'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9776;</span> Medical Records
+                </a>
+                <a th:href="${contextPath + '/patient/portal?tab=billing'}"
+                   th:classappend="${activeNav == 'patient_portal' and activeTab == 'billing'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#8364;</span> Billing &amp; Invoices
+                </a>
+            </div>
+
+            <!-- DOCTOR role: minimal navigation -->
+            <div th:if="${user != null and user.role.name() == 'DOCTOR'}">
+                <div class="nav-section-label">My Portal</div>
+                <a th:href="${contextPath + '/doctor/portal'}"
+                   th:classappend="${activeNav == 'portal'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9733;</span> My Dashboard
+                </a>
+            </div>
+
+            <!-- ADMIN / RECEPTIONIST: full navigation -->
+            <div th:if="${user == null or (user.role.name() != 'DOCTOR' and user.role.name() != 'PATIENT')}">
+                <div class="nav-section-label">Main</div>
+                <a th:href="${contextPath + '/dashboard'}"
+                   th:classappend="${activeNav == 'dashboard'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9632;</span> Dashboard
+                </a>
+
+                <div class="nav-section-label">Clinical</div>
+                <a th:href="${contextPath + '/patients'}"
+                   th:classappend="${activeNav == 'patients'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9679;</span> Patients
+                </a>
+                <a th:href="${contextPath + '/doctors'}"
+                   th:classappend="${activeNav == 'doctors'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9733;</span> Doctors
+                </a>
+                <a th:href="${contextPath + '/appointments'}"
+                   th:classappend="${activeNav == 'appointments'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9201;</span> Appointments
+                </a>
+                <a th:href="${contextPath + '/records'}"
+                   th:classappend="${activeNav == 'records'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#9776;</span> Medical Records
+                </a>
+                <a th:href="${contextPath + '/rooms'}"
+                   th:classappend="${activeNav == 'rooms'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#127973;</span> Rooms &amp; Beds
+                </a>
+
+                <div class="nav-section-label">Finance</div>
+                <a th:href="${contextPath + '/billing'}"
+                   th:classappend="${activeNav == 'billing'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#8364;</span> Billing
+                </a>
+
+                <div class="nav-section-label" th:if="${user != null and user.role.name() == 'ADMIN'}">System</div>
+                <a th:href="${contextPath + '/users'}"
+                   th:if="${user != null and user.role.name() == 'ADMIN'}"
+                   th:classappend="${activeNav == 'users'} ? 'active'"
+                   class="nav-link">
+                    <span class="nav-icon">&#128100;</span> User Management
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-badge">
+                <div class="user-avatar" th:text="${user != null ? user.fullName.substring(0,1) : '?'}">A</div>
+                <div class="user-info">
+                    <div class="name" th:text="${user != null ? user.fullName : 'Guest'}">Admin</div>
+                    <div class="role" th:text="${user != null ? user.role : ''}">ADMIN</div>
+                </div>
+            </div>
+            <a th:href="${contextPath + '/logout'}" class="btn btn-outline btn-sm" style="margin-top:0.75rem;width:100%;">Sign Out</a>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <header class="top-bar">
+            <div class="page-header">
+                <h1 th:text="${pageTitle}">Page</h1>
+                <div class="breadcrumb"> Hospital &rsaquo; <span th:text="${pageTitle}">Page</span></div>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <div th:if="${flashMessage}" class="alert alert-success" th:text="${flashMessage}"></div>
+            <div th:if="${flashError}" class="alert alert-error" th:text="${flashError}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+            <div th:replace="${content}">Content</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ${activeNav}, ~{::section})}">
+<section>
+    <div class="split-layout">
+        <div>
+            <div class="card">
+                <div class="card-header"><h2>Appointment Schedule</h2></div>
+                <div class="card-body" style="padding:0;">
+                    <table class="data-table" th:if="${appointments != null and !appointments.isEmpty()}">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="a : ${appointments}">
+                            <td th:text="${a.appointmentId}">1</td>
+                            <td th:text="${a.patientName}">Patient</td>
+                            <td th:text="${a.doctorName}">Doctor</td>
+                            <td th:text="${a.appointmentDate}">Date</td>
+                            <td th:text="${a.appointmentTime}">Time</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'badge-' + ${#strings.toLowerCase(a.status.name())}"
+                                      th:text="${a.status}">SCHEDULED</span>
+                            </td>
+                            <td>
+                                <form th:action="${contextPath + '/appointments'}" method="post" class="status-form">
+                                    <input type="hidden" name="action" value="status"/>
+                                    <input type="hidden" name="appointmentId" th:value="${a.appointmentId}"/>
+                                    <select name="status" class="form-control" style="width:auto;padding:0.3rem;">
+                                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                                th:selected="${s == a.status}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" th:if="${appointments == null or appointments.isEmpty()}">
+                        <p>No appointments scheduled.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>Schedule Appointment</h2></div>
+            <div class="card-body">
+                <form th:action="${contextPath + '/appointments'}" method="post">
+                    <input type="hidden" name="action" value="create"/>
+                    <div class="form-group">
+                        <label>Patient</label>
+                        <select name="patientId" class="form-control" required>
+                            <option value="">Select patient...</option>
+                            <option th:each="p : ${patients}" th:value="${p.patientId}"
+                                    th:text="${p.fullName + ' (#' + p.patientId + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Doctor</label>
+                        <select name="doctorId" class="form-control" required>
+                            <option value="">Select doctor...</option>
+                            <option th:each="d : ${doctors}" th:value="${d.doctorId}"
+                                    th:text="${(d.fullName != null ? d.fullName : 'Doctor') + ' — ' + d.specialization}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="appointmentDate" class="form-control" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" name="appointmentTime" class="form-control" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Reason</label>
+                        <textarea name="reason" class="form-control"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-teal" style="width:100%;">Schedule</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

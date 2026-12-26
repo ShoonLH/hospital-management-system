@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ${activeNav}, ~{::section})}">
+<section>
+
+    <!-- Profile summary card -->
+    <div class="stats-grid" th:if="${doctor != null}">
+        <div class="stat-card">
+            <div class="stat-label">Welcome</div>
+            <div class="stat-value" style="font-size:1.3rem;" th:text="${'Dr. ' + doctor.fullName}">Dr. Name</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;" th:text="${doctor.specialization}">Specialization</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Department</div>
+            <div class="stat-value" style="font-size:1.3rem;" th:text="${doctor.department != null and !doctor.department.isEmpty() ? doctor.department : 'General Medicine'}">—</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;">Attending Physician</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Consultation Fee</div>
+            <div class="stat-value" style="font-size:1.3rem;" th:text="${'$' + doctor.consultationFee}">$0.00</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;">Rate per Visit</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">My Patients</div>
+            <div class="stat-value" style="font-size:1.3rem;color:var(--teal);" th:text="${patients != null ? patients.size() : 0}">0</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;">Assigned on Records</div>
+        </div>
+    </div>
+
+    <!-- No profile linked warning -->
+    <div class="card" th:if="${doctor == null}">
+        <div class="card-body">
+            <div class="empty-state">
+                <p>Your account is not yet linked to a doctor profile. Please contact the administrator.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Portal Navigation Tabs -->
+    <div class="portal-tabs" th:if="${doctor != null}">
+        <a th:href="${contextPath + '/doctor/portal?tab=appointments'}"
+           class="portal-tab-btn" th:classappend="${activeTab == 'appointments' ? 'active' : ''}">
+            &#9201; Appointments (<span th:text="${appointments != null ? appointments.size() : 0}">0</span>)
+        </a>
+        <a th:href="${contextPath + '/doctor/portal?tab=patients'}"
+           class="portal-tab-btn" th:classappend="${activeTab == 'patients' ? 'active' : ''}">
+            &#9733; My Patients (<span th:text="${patients != null ? patients.size() : 0}">0</span>)
+        </a>
+        <a th:href="${contextPath + '/doctor/portal?tab=history'}"
+           class="portal-tab-btn" th:classappend="${activeTab == 'history' ? 'active' : ''}">
+            &#9776; Medical History <span th:if="${selectedPatient != null}" th:text="${' - ' + selectedPatient.fullName}"></span>
+        </a>
+        <a th:href="${contextPath + '/doctor/portal?tab=add-record'}"
+           class="portal-tab-btn" th:classappend="${activeTab == 'add-record' ? 'active' : ''}">
+            &#10010; Record Visit
+        </a>
+    </div>
+
+    <div th:if="${doctor != null}">
+
+        <!-- TAB 1: APPOINTMENTS -->
+        <div th:if="${activeTab == 'appointments'}">
+            <div class="card">
+                <div class="card-header"><h2>My Attending Appointments</h2></div>
+                <div class="card-body" style="padding:0;">
+                    <table class="data-table" th:if="${appointments != null and !appointments.isEmpty()}">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Patient Name</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="a : ${appointments}">
+                            <td th:text="${a.appointmentDate}" style="font-weight:600;">2026-01-01</td>
+                            <td th:text="${a.appointmentTime}">09:00</td>
+                            <td>
+                                <a th:href="${contextPath + '/doctor/portal?tab=history&amp;selectPatient=' + a.patientId}"
+                                   th:text="${a.patientName}" style="color:var(--teal);font-weight:600;text-decoration:none;">John Doe</a>
+                            </td>
+                            <td th:text="${a.reason != null and !a.reason.isEmpty() ? a.reason : '—'}">—</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'badge-' + ${#strings.toLowerCase(a.status.name())}"
+                                      th:text="${a.status}">SCHEDULED</span>
+                            </td>
+                            <td>
+                                <form th:action="${contextPath + '/doctor/portal'}" method="post" class="inline-form">
+                                    <input type="hidden" name="action" value="status"/>
+                                    <input type="hidden" name="appointmentId" th:value="${a.appointmentId}"/>
+                                    <select name="status" class="form-control" style="padding:0.25rem 0.5rem;font-size:0.8rem;display:inline-block;width:auto;vertical-align:middle;">
+                                        <option th:each="s : ${statuses}"
+                                                th:value="${s}"
+                                                th:text="${s}"
+                                                th:selected="${s == a.status}">STATUS</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline btn-sm" style="margin-left:0.25rem;vertical-align:middle;">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <a th:if="${a.status.name() != 'CANCELLED' and a.status.name() != 'COMPLETED'}"
+                                   th:href="${contextPath + '/doctor/portal?tab=add-record&amp;selectAppointment=' + a.appointmentId}"
+                                   class="btn btn-primary btn-sm">&#10010; Record Visit</a>
+                                <span th:if="${a.status.name() == 'COMPLETED'}" style="color:var(--text-muted);font-size:0.85rem;">Completed</span>
+                                <span th:if="${a.status.name() == 'CANCELLED'}" style="color:var(--text-muted);font-size:0.85rem;">Cancelled</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" th:if="${appointments == null or appointments.isEmpty()}">
+                        <p>No appointments scheduled yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: PATIENTS -->
+        <div th:if="${activeTab == 'patients'}">
+            <div class="card">
+                <div class="card-header"><h2>My Assisting Patients</h2></div>
+                <div class="card-body" style="padding:0;">
+                    <table class="data-table" th:if="${patients != null and !patients.isEmpty()}">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Gender</th>
+                            <th>Blood Group</th>
+                            <th>Phone</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${patients}">
+                            <td th:text="${p.patientId}">1</td>
+                            <td th:text="${p.firstName + ' ' + p.lastName}" style="font-weight:600;">John Doe</td>
+                            <td th:text="${p.gender}">MALE</td>
+                            <td th:text="${p.bloodGroup != null and !p.bloodGroup.isEmpty() ? p.bloodGroup : '—'}">A+</td>
+                            <td th:text="${p.phone}">555-0000</td>
+                            <td>
+                                <a th:href="${contextPath + '/doctor/portal?tab=history&amp;selectPatient=' + p.patientId}"
+                                   class="btn btn-outline btn-sm" style="margin-right:0.25rem;">Medical History</a>
+                                <a th:href="${contextPath + '/doctor/portal?tab=add-record&amp;selectPatient=' + p.patientId}"
+                                   class="btn btn-primary btn-sm">&#10010; Record Visit</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" th:if="${patients == null or patients.isEmpty()}">
+                        <p>No patients assigned yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: MEDICAL HISTORY -->
+        <div th:if="${activeTab == 'history'}">
+            <div class="split-layout">
+                <!-- Left: Patient Details (if selected) -->
+                <div th:if="${selectedPatient != null}">
+                    <div class="card" style="margin-bottom:1.5rem;">
+                        <div class="card-header"><h2>Patient Particulars</h2></div>
+                        <div class="card-body" style="font-size:0.9rem;line-height:1.7;">
+                            <p><strong>Full Name:</strong> <span th:text="${selectedPatient.firstName + ' ' + selectedPatient.lastName}">John Doe</span></p>
+                            <p><strong>DOB:</strong> <span th:text="${selectedPatient.dateOfBirth}">1990-01-01</span></p>
+                            <p><strong>Gender:</strong> <span th:text="${selectedPatient.gender}">MALE</span></p>
+                            <p><strong>Blood Group:</strong> <span th:text="${selectedPatient.bloodGroup != null and !selectedPatient.bloodGroup.isEmpty() ? selectedPatient.bloodGroup : '—'}">O+</span></p>
+                            <p><strong>Phone:</strong> <span th:text="${selectedPatient.phone}">555-1234</span></p>
+                            <p><strong>Email:</strong> <span th:text="${selectedPatient.email != null and !selectedPatient.email.isEmpty() ? selectedPatient.email : '—'}">email@ex.com</span></p>
+                            <p><strong>Address:</strong> <span th:text="${selectedPatient.address != null and !selectedPatient.address.isEmpty() ? selectedPatient.address : '—'}">Address</span></p>
+                            <p><strong>Emergency Contact:</strong> <span th:text="${selectedPatient.emergencyContact != null and !selectedPatient.emergencyContact.isEmpty() ? selectedPatient.emergencyContact : '—'}">Contact</span></p>
+                            <div style="margin-top:1.25rem;">
+                                <a th:href="${contextPath + '/doctor/portal?tab=add-record&amp;selectPatient=' + selectedPatient.patientId}"
+                                   class="btn btn-primary" style="display:block;text-align:center;">&#10010; Record New Visit</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Records history -->
+                <div style="flex-grow:2;">
+                    <div class="card">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+                            <h2 th:text="${selectedPatient != null ? 'Medical Record History: ' + selectedPatient.firstName + ' ' + selectedPatient.lastName : 'Medical Record History'}">Medical Record History</h2>
+                            <div th:if="${selectedPatient == null}" style="font-size:0.9rem;color:var(--text-muted);">Please select a patient from "My Patients" to view historical visits.</div>
+                        </div>
+                        <div class="card-body" style="padding:0;">
+                            <!-- If no patient selected -->
+                            <div class="empty-state" th:if="${selectedPatient == null}">
+                                <p>No patient selected. Go to <a th:href="${contextPath + '/doctor/portal?tab=patients'}">My Patients</a> to view histories.</p>
+                            </div>
+
+                            <!-- If patient selected, show history table -->
+                            <table class="data-table" th:if="${selectedPatient != null and selectedPatientRecords != null and !selectedPatientRecords.isEmpty()}">
+                                <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Doctor</th>
+                                    <th>Symptoms</th>
+                                    <th>Diagnosis</th>
+                                    <th>Prescription</th>
+                                    <th>Lab Results</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="r : ${selectedPatientRecords}">
+                                    <td th:text="${r.visitDate}" style="font-weight:600;white-space:nowrap;">2026-01-01</td>
+                                    <td th:text="${r.doctorName}">Dr. Name</td>
+                                    <td th:text="${r.symptoms != null and !r.symptoms.isEmpty() ? r.symptoms : '—'}">—</td>
+                                    <td th:text="${r.diagnosis != null and !r.diagnosis.isEmpty() ? r.diagnosis : '—'}">—</td>
+                                    <td th:text="${r.prescription != null and !r.prescription.isEmpty() ? r.prescription : '—'}" style="color:var(--teal);font-weight:500;">—</td>
+                                    <td th:text="${r.labResults != null and !r.labResults.isEmpty() ? r.labResults : '—'}">—</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <div class="empty-state" th:if="${selectedPatient != null and (selectedPatientRecords == null or selectedPatientRecords.isEmpty())}">
+                                <p>No previous medical record on file for this patient.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: RECORD VISIT -->
+        <div th:if="${activeTab == 'add-record'}">
+            <div class="split-layout">
+                <!-- Left: Form -->
+                <div class="card" style="flex-grow:2;">
+                    <div class="card-header">
+                        <h2>&#10010; Record New Medical Consultation</h2>
+                        <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;">
+                            Document symptoms, diagnose the patient, specify prescriptions, and order lab tests.
+                        </p>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="${contextPath + '/doctor/portal'}" method="post">
+                            <input type="hidden" name="action" value="addRecord"/>
+
+                            <!-- Patient Selection -->
+                            <div class="form-group">
+                                <label for="patientId">Attending Patient *</label>
+                                <select id="patientId" name="patientId" class="form-control" required style="width:100%;">
+                                    <option value="">-- Select Patient --</option>
+                                    <option th:each="p : ${patients}"
+                                            th:value="${p.patientId}"
+                                            th:text="${p.firstName + ' ' + p.lastName + ' (ID #' + p.patientId + ')'}"
+                                            th:selected="${p.patientId == selectedPatientId}">Patient Name</option>
+                                </select>
+                            </div>
+
+                            <!-- Associated Appointment Selection -->
+                            <div class="form-group">
+                                <label for="appointmentId">Attending Appointment (Optional)</label>
+                                <select id="appointmentId" name="appointmentId" class="form-control" style="width:100%;">
+                                    <option value="-1">None (Walk-in / Out-of-appointment Visit)</option>
+                                    <option th:each="a : ${appointments}"
+                                            th:if="${a.status.name() != 'CANCELLED'}"
+                                            th:value="${a.appointmentId}"
+                                            th:text="${a.appointmentDate + ' ' + a.appointmentTime + ' - ' + a.patientName + ' (Reason: ' + a.reason + ')'}"
+                                            th:selected="${a.appointmentId == selectedAppointmentId}">Appointment Date Time</option>
+                                </select>
+                                <small style="display:block;color:var(--text-muted);margin-top:0.25rem;">
+                                    Selecting an appointment will automatically update its status to <strong>COMPLETED</strong> and trigger patient invoicing.
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="visitDate">Consultation Date *</label>
+                                <input type="date" id="visitDate" name="visitDate" class="form-control"
+                                       th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}" required/>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="symptoms">Symptoms &amp; Observations</label>
+                                <textarea id="symptoms" name="symptoms" class="form-control" rows="3" placeholder="Describe symptoms, patient history, vital signs..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="diagnosis">Final Diagnosis *</label>
+                                <textarea id="diagnosis" name="diagnosis" class="form-control" rows="3" placeholder="Enter formal medical diagnosis... (Required)" required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="prescription">Prescription / Recommended Treatment</label>
+                                <textarea id="prescription" name="prescription" class="form-control" rows="3" placeholder="Enter medicine, dosage, and scheduling details..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="labResults">Lab Results / Diagnostic Orders</label>
+                                <textarea id="labResults" name="labResults" class="form-control" rows="2" placeholder="List ordered blood tests, imaging, or scan results..."></textarea>
+                            </div>
+
+                            <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+                                <button type="submit" class="btn btn-teal" style="padding:0.75rem 1.5rem;font-size:0.95rem;">
+                                    &#10004; Submit Consultation Record
+                                </button>
+                                <a th:href="${contextPath + '/doctor/portal?tab=appointments'}" class="btn btn-outline" style="padding:0.75rem 1.5rem;">
+                                    Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: Guidelines -->
+                <div>
+                    <div class="card">
+                        <div class="card-header"><h2>Documentation Standards</h2></div>
+                        <div class="card-body" style="font-size:0.88rem;line-height:1.6;">
+                            <p style="margin-bottom:0.75rem;"><strong style="color:var(--teal);">Medical Records Integrity:</strong> Ensure all clinical findings and diagnoses are recorded accurately. Once saved, consultation records cannot be modified directly by staff.</p>
+                            <p style="margin-bottom:0.75rem;"><strong style="color:var(--teal);">Automatic Invoicing:</strong> Completing a scheduled appointment generates a bill based on your profile's consultation rate. Ensure correct appointment linkage.</p>
+                            <p><strong style="color:var(--teal);">Prescription Formatting:</strong> Include clear instructions regarding dosage (e.g., <em>500mg</em>) and frequency (e.g., <em>twice daily</em>).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+</html>

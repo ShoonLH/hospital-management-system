@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ${activeNav}, ~{::section})}">
+<section>
+    <div class="split-layout">
+        <div>
+            <div class="card">
+                <div class="card-header"><h2>Invoices</h2></div>
+                <div class="card-body" style="padding:0;">
+                    <table class="data-table" th:if="${bills != null and !bills.isEmpty()}">
+                        <thead>
+                        <tr>
+                            <th>Bill #</th>
+                            <th>Patient</th>
+                            <th>Amount</th>
+                            <th>Tax</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="b : ${bills}">
+                            <td th:text="${b.billId}">1</td>
+                            <td th:text="${b.patientName}">Patient</td>
+                            <td th:text="${b.amount}">0</td>
+                            <td th:text="${b.tax}">0</td>
+                            <td><strong th:text="${b.total}">0</strong></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'badge-' + ${#strings.toLowerCase(b.status.name())}"
+                                      th:text="${b.status}">PENDING</span>
+                            </td>
+                            <td>
+                                <form th:if="${b.status.name() == 'PENDING'}"
+                                      th:action="${contextPath + '/billing'}" method="post" class="inline-form">
+                                    <input type="hidden" name="action" value="pay"/>
+                                    <input type="hidden" name="billId" th:value="${b.billId}"/>
+                                    <select name="paymentMethod" class="form-control" style="width:auto;padding:0.3rem;">
+                                        <option value="CASH">Cash</option>
+                                        <option value="CARD">Card</option>
+                                        <option value="ONLINE">Online</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-teal btn-sm">Pay</button>
+                                </form>
+                                <span th:if="${b.status.name() != 'PENDING'}" style="color:#999;font-size:0.8rem;">—</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" th:if="${bills == null or bills.isEmpty()}">
+                        <p>No bills issued yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>Create Bill</h2></div>
+            <div class="card-body">
+                <form th:action="${contextPath + '/billing'}" method="post">
+                    <input type="hidden" name="action" value="create"/>
+                    <div class="form-group">
+                        <label>Patient</label>
+                        <select name="patientId" class="form-control" required>
+                            <option value="">Select patient...</option>
+                            <option th:each="p : ${patients}" th:value="${p.patientId}" th:text="${p.fullName}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Appointment ID (optional)</label>
+                        <input type="number" name="appointmentId" class="form-control" min="1"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" name="amount" class="form-control" step="0.01" min="0" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Tax</label>
+                        <input type="number" name="tax" class="form-control" step="0.01" min="0" value="0"/>
+                    </div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Issue Bill</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

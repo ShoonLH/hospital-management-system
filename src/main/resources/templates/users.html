@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ${activeNav}, ~{::section})}">
+<section>
+    <div class="split-layout">
+        <div>
+            <div class="card">
+                <div class="card-header"><h2>System Users</h2></div>
+                <div class="card-body" style="padding:0;">
+                    <table class="data-table" th:if="${users != null and !users.isEmpty()}">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Role</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${users}">
+                            <td th:text="${u.userId}">1</td>
+                            <td th:text="${u.username}">admin</td>
+                            <td th:text="${u.fullName}">Admin User</td>
+                            <td>
+                                <span class="badge badge-scheduled" th:text="${u.role}">ADMIN</span>
+                            </td>
+                            <td th:text="${u.email != null ? u.email : '—'}">email</td>
+                            <td th:text="${u.phone != null ? u.phone : '—'}">phone</td>
+                            <td>
+                                <span style="color:#28a745;font-weight:600;" th:if="${u.active}">Active</span>
+                                <span style="color:#dc3545;font-weight:600;" th:if="${!u.active}">Inactive</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" th:if="${users == null or users.isEmpty()}">
+                        <p>No system users found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>Register New User</h2></div>
+            <div class="card-body">
+                <form th:action="${contextPath + '/users'}" method="post">
+                    <input type="hidden" name="action" value="create"/>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" name="username" class="form-control" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="fullName" class="form-control" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select name="role" class="form-control" required>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone" class="form-control"/>
+                    </div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Register User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

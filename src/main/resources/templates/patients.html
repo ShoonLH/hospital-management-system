@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ${activeNav}, ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <h2>Registered Patients Directory</h2>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;">
+                    Patient details and accounts are registered and managed directly by patients via the Patient Portal.
+                </p>
+            </div>
+            <form th:action="${contextPath + '/patients'}" method="get" class="search-bar" style="max-width:380px;width:100%;">
+                <input type="text" name="q" class="form-control" placeholder="Search by name, phone..."
+                       th:value="${query}"/>
+                <button type="submit" class="btn btn-outline btn-sm">Search</button>
+                <a th:if="${query != null and !query.isEmpty()}" th:href="${contextPath + '/patients'}" class="btn btn-outline btn-sm" style="color:var(--text-muted);">Clear</a>
+            </form>
+        </div>
+        <div class="card-body" style="padding:0;">
+            <table class="data-table" th:if="${patients != null and !patients.isEmpty()}">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Gender</th>
+                    <th>Blood</th>
+                    <th>Date of Birth</th>
+                    <th>Emergency Contact</th>
+                    <th>Registered</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${patients}">
+                    <td th:text="${'#' + p.patientId}" style="font-weight:600;">#1</td>
+                    <td th:text="${p.fullName}" style="font-weight:600;color:var(--navy);">Name</td>
+                    <td th:text="${p.phone}">Phone</td>
+                    <td th:text="${p.email != null and !p.email.isEmpty() ? p.email : '—'}">email</td>
+                    <td>
+                        <span class="badge" th:classappend="${p.gender.name() == 'MALE' ? 'badge-scheduled' : (p.gender.name() == 'FEMALE' ? 'badge-completed' : 'badge-pending')}"
+                              th:text="${p.gender}">MALE</span>
+                    </td>
+                    <td th:text="${p.bloodGroup != null and !p.bloodGroup.isEmpty() ? p.bloodGroup : '—'}">O+</td>
+                    <td th:text="${p.dateOfBirth != null ? p.dateOfBirth : '—'}">DOB</td>
+                    <td th:text="${p.emergencyContact != null and !p.emergencyContact.isEmpty() ? p.emergencyContact : '—'}">—</td>
+                    <td th:text="${p.registeredAt != null ? #temporals.format(p.registeredAt, 'yyyy-MM-dd') : '—'}">Date</td>
+                    <td>
+                        <form th:action="${contextPath + '/patients'}" method="post" class="inline-form"
+                              onsubmit="return confirm('Remove this patient record?');">
+                            <input type="hidden" name="action" value="delete"/>
+                            <input type="hidden" name="patientId" th:value="${p.patientId}"/>
+                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="empty-state" th:if="${patients == null or patients.isEmpty()}">
+                <p>No registered patients found.</p>
+            </div>
+        </div>
+    </div>
+</section>
+</html>
